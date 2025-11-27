@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Paws — PetShop Kesayangan semua</title>
+  <meta name="description" content="Toko hewan lucu: makanan, mainan, perlengkapan. Animasi, keranjang, checkout, dark mode, dan UI aesthetic." />
+
+    
+
+  <style>
+    :root{
+      --bg: #f6f5ff;
+      --card: #fff;
+      --accent: #9cc4ff;
+      --accent-2: #ffd6e8;
+      --text: #333;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 6px 18px rgba(99,102,241,0.12);
+      --radius: 14px;
+    }
+    [data-theme="kawaii"]{ --accent:#9cc4ff; --accent-2:#ffd6e8; --bg:#fff6fb }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter', Arial, sans-serif;
+      background: linear-gradient(180deg,var(--bg),#fff);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      transition:background 0.35s, color 0.35s;
+    }
+
+    body.dark{
+      --bg:#0f1724;
+      --card:#1d263b;
+      --text:#e6eef8;
+      --accent:#425fff;
+      background:#0f1724;
+      color:#e6eef8;
+    }
+
+    /* LOADING */
+    .loading-wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(255,255,255,0.9),rgba(255,255,255,0.6));z-index:9999;backdrop-filter:blur(4px)}
+    .loader{width:110px;height:110px;border-radius:18px;background:linear-gradient(180deg,var(--card),var(--accent));display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+    .loader span{font-size:28px}
+
+    header{position:sticky;top:0;z-index:900;background:linear-gradient(90deg,var(--accent),#c3e6ff);padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.6);display:flex;align-items:center;justify-content:space-between;gap:12px}
+    body.dark header{background:linear-gradient(90deg,#1e2a44,#111a2e)}
+
+    header .brand{display:flex;align-items:center;gap:12px}
+    header .brand h1{margin:0;font-size:20px}
+    header .controls{display:flex;gap:8px;align-items:center}
+    .nav-links{display:flex;gap:14px}
+    .nav-links a{cursor:pointer;text-decoration:none;color:var(--text);font-weight:600}
+
+    .search{display:flex;align-items:center;gap:8px;background:var(--card);padding:8px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.06)}
+    .search input{border:0;outline:none;background:transparent;color:var(--text)}
+
+    main{padding:26px;max-width:1200px;margin:0 auto}
+
+    .home-box{display:flex;align-items:center;gap:28px;padding:28px;background:linear-gradient(180deg,rgba(255,255,255,0.6),rgba(255,255,255,0.2));border-radius:18px;box-shadow:var(--shadow);margin-bottom:20px}
+    .home-left{flex:1}
+    .home-title{font-size:34px;margin:0 0 8px 0;color:#6a8cff}
+    .home-sub{margin:0;color:#585858}
+    body.dark .home-sub{color:#b8c4d6}
+
+    .home-cta{margin-top:16px;display:flex;gap:12px}
+    .cta-btn{padding:10px 14px;border-radius:12px;border:0;cursor:pointer;font-weight:700;box-shadow:0 8px 20px rgba(102,126,234,0.12);transition:transform .18s,box-shadow .18s}
+    .cta-primary{background:linear-gradient(90deg,var(--accent),#7ab8ff);color:white}
+    .cta-ghost{background:transparent;border:2px dashed rgba(100,100,250,0.08);color:var(--text)}
+    .cta-btn:active{transform:translateY(1px)}
+
+    .home-img{width:220px;border-radius:18px;object-fit:cover;box-shadow:0 14px 30px rgba(0,0,0,0.08);transform:translateY(0);animation:float 3s infinite}
+    @keyframes float{0%{transform:translateY(0)}50%{transform:translateY(-8px)}100%{transform:translateY(0)}}
+
+    .produk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+    .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 8px 20px rgba(99,102,241,0.06);transition:transform .18s,box-shadow .18s}
+    body.dark .card{box-shadow:0 8px 20px rgba(0,0,0,0.45)}
+    .card:hover{transform:translateY(-6px)}
+    .card img{width:100%;height:140px;object-fit:cover;border-radius:10px}
+    .card h3{margin:8px 0 4px 0;font-size:18px;color:var(--text)}
+    .price{font-weight:800;color:var(--text)}
+
+    .actions{display:flex;gap:8px;margin-top:8px}
+    .btn-sm{padding:8px 10px;border-radius:10px;border:0;cursor:pointer}
+    .add-btn{background:linear-gradient(90deg,#ffd6e8,#ffccf0);font-weight:700}
+    .info-btn{background:transparent;border:1px solid rgba(0,0,0,0.06);color:var(--text)}
+
+    .cart-btn{position:relative}
+    .cart-count{position:absolute;top:-6px;right:-8px;background:#ff7b7b;color:white;border-radius:999px;padding:3px 7px;font-size:12px}
+
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:1000}
+    .drawer{background:var(--card);width:420px;max-width:96%;border-radius:16px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,0.25)}
+    .drawer h3{margin:0 0 10px 0;color:var(--text)}
+    .cart-item{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px dashed rgba(0,0,0,0.04)}
+    .cart-item img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+    .cart-actions{display:flex;gap:8px;align-items:center}
+
+    .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:10px 14px;border-radius:12px;display:none;z-index:1200}
+
+    footer{padding:24px;text-align:center;color:#777}
+    body.dark footer{color:#aaa}
+
+    .profile-box{display:flex;align-items:center;gap:20px}
+    .profile-box img{width:120px;height:120px;border-radius:50%;object-fit:cover}
+
+    @media (max-width:760px){
+      .home-box{flex-direction:column;text-align:center}
+      header{padding:10px}
+      .search{display:none}
+    }
+  </style>
+</head>
+<body data-theme="kawaii">
+
+  <div id="loading" class="loading-wrap">
+    <div class="loader"><span>🐾</span></div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <img src="file:///home/chronos/u-59e3a8428cfaa371134a2fc5efee54108b7c95de/MyFiles/Downloads/H%20(1).png" style="width:48px;height:48px;border-radius:12px;object-fit:cover">
+      <div>
+        <h1>Happy Paws</h1>
+        <div style="font-size:12px;color:rgba(0,0,0,0.6)">PetShop • Makanan & Mainan</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <nav class="nav-links">
+        <a onclick="scrollToSection('home')">Home</a>
+        <a onclick="scrollToSection('produk')">Pembelian</a>
+        <a onclick="scrollToSection('profile')">Profile</a>
+      </nav>
+
+      <div class="search" role="search" style="margin-left:12px">
+        <input id="searchInput" placeholder="Cari produk..." oninput="filterProduk()">
+      </div>
+
+      <button class="cart-btn nav-btn" onclick="openCart()">🛒<span id="cartCount" class="cart-count" style="display:none">0</span></button>
+      <button onclick="toggleDarkMode()">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home">
+      <div class="home-box">
+        <div class="home-left">
+          <h2 class="home-title">Selamat Datang di Happy Paws! 🐶🐱</h2>
+          <p class="home-sub">Toko hewan yang menyediakan apapun itu maupun makanan, snack, mainan, dan perlengkapan hewan kesayanganmu.</p>
+          <div class="home-cta">
+            <button class="cta-btn cta-primary" onclick="scrollToSection('produk')">Belanja Sekarang</button>
+            <button class="cta-btn cta-ghost" onclick="openCart()">Lihat Keranjang</button>
+          </div>
+        </div>
+          <section id="maskot" style="margin-top:10px">
+               <img class="profile" src="file:///home/chronos/u-59e3a8428cfaa371134a2fc5efee54108b7c95de/MyFiles/Downloads/H%20(1).png">
+      </div>
+    </section>
+
+    <section id="produk">
+      <h2>Daftar Produk</h2>
+      <div style="margin:12px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <label>Filter:</label>
+        <select id="filter" onchange="applyFilter()">
+          <option value="all">Semua</option>
+          <option value="makanan">Makanan</option>
+          <option value="mainan">Mainan</option>
+          <option value="perlengkapan">Perlengkapan</option>
+        </select>
+
+        <label style="margin-left:8px">Sort:</label>
+        <select id="sort" onchange="applySort()">
+          <option value="default">Terbaru</option>
+          <option value="price-asc">Harga Rendah</option>
+          <option value="price-desc">Harga Tinggi</option>
+        </select>
+      </div>
+
+      <div class="produk-grid" id="produk-grid"></div>
+    </section>
+
+    <section id="profile" style="margin-top:28px">
+      <h2>Profile </h2>
+      <div class="profile-box">
+        <img src="file:///home/chronos/u-59e3a8428cfaa371134a2fc5efee54108b7c95de/MyFiles/Downloads/IMG-20251004-WA0137.jpg">
+        <div>
+          <h3>FATHIMAH AZZAHRA</h3>
+          <p>XII C SAINTEK</p>
+          <div style="margin-top:8px"><p>IG: <a href="https://www.instagram.com/fathimazzrh/" target="_blank">fathimazzrh</a></p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    © <span id="year"></span> Happy Paws
+  </footer>
+
+  <div id="overlay" class="overlay" onclick="closeCart(event)">
+    <div class="drawer" onclick="event.stopPropagation()">
+      <h3>Keranjangmu</h3>
+      <div id="cartList" style="max-height:320px;overflow:auto;margin-top:12px"></div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px">
+        <strong id="cartTotal">Total: Rp 0</strong>
+        <div>
+          <button class="btn-sm" onclick="checkout()">Checkout</button>
+          <button class="btn-sm" style="background:#ff7b7b;color:white;margin-left:6px" onclick="clearCart()">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const produk = [
+      { id:1, nama: 'Dog Food 2.7kg', harga: 70000, img:'https://i.pinimg.com/736x/6e/a7/98/6ea7981be98132bbd781c30834d24639.jpg', kategori:'makanan' },
+      { id:2, nama: 'Cat Food 2kg', harga: 55000, img:'https://i.pinimg.com/736x/80/47/85/80478528c7f89c14b29f636a608176b8.jpg', kategori:'makanan' },
+      { id:3, nama: 'Mainan Kucing', harga: 20000, img:'https://i.pinimg.com/1200x/c8/c7/da/c8c7da66128b4496eb33de14f08e748d.jpg', kategori:'mainan' },
+      { id:4, nama: 'Shampoo Hewan', harga: 30000, img:'https://i.pinimg.com/736x/5f/c3/f2/5fc3f2ddc999e54c2933da5b2941b488.jpg', kategori:'perlengkapan' },
+      { id:5, nama: 'Dog Snack 250gr', harga: 25000, img:'https://i.pinimg.com/1200x/6a/23/68/6a236885f35a8f2ac22ec6bd7bf4cf1a.jpg', kategori:'makanan' },
+      { id:6, nama: 'Cat Snack 150gr', harga: 18000, img:'https://i.pinimg.com/736x/e1/83/16/e1831679068962e70a21c5f9ac9fc720.jpg', kategori:'makanan' },
+      { id:7, nama: 'Kandang Mini', harga: 120000, img:'https://i.pinimg.com/736x/05/de/02/05de022b2050664bfa023d1e77cc1da4.jpg', kategori:'perlengkapan' },
+      { id:8, nama: 'Tali Anjing', harga: 30000, img:'https://i.pinimg.com/736x/41/f2/40/41f24071c065072c2e27f104267b3979.jpg', kategori:'perlengkapan' },
+      { id:9, nama: 'Pasir Kucing 8kg', harga:100000,img:'https://i.pinimg.com/1200x/8a/39/fb/8a39fb3ef48cd9d4df909d3b45469b22.jpg', kategori:'perlengkapan' },
+      { id:10, nama:'Vitamin Hewan', harga: 28000, img:'https://i.pinimg.com/1200x/91/a2/4e/91a24ea252594c8d36788e825e73f79b.jpg', kategori:'perlengkapan' },
+      { id:1, nama: 'Mainan kucing', harga: 15000, img:'https://i.pinimg.com/736x/fe/5d/b6/fe5db6f51f825a9d24f3fd2189df8948.jpg', kategori:'mainan' },
+      { id:2, nama: 'Mainan kucing', harga: 30000, img:'https://i.pinimg.com/736x/da/bd/de/dabdde7c88c9c6d486f5e92ed4e1e969.jpg', kategori:'mainan' },
+      { id:3, nama: 'Tempat makan', harga: 250000, img:'https://i.pinimg.com/1200x/b3/e1/46/b3e146701b3383fd1072e62c188c310f.jpg', kategori:'perlengkapan' },
+       { id:1, nama: 'Tali kucing', harga: 20000, img:'https://i.pinimg.com/1200x/a5/c1/77/a5c1777edefe2ae04bb8e30b08f0bdb5.jpg', kategori:'perlengkapan' },
+      { id:2, nama: 'Kalung kucing', harga: 10000, img:'https://i.pinimg.com/736x/f0/20/6c/f0206c8a8bd5164a18133189b821e785.jpg', kategori:'perlengkapan' },
+      { id:3, nama: 'Kalung anjing', harga: 150000, img:'https://i.pinimg.com/736x/d6/0b/2a/d60b2a9f07be827a0815754883bb366c.jpg', kategori:'perlengkapan' },
+       { id:2, nama: 'Baju kucing', harga: 50000, img:'https://i.pinimg.com/736x/85/a5/b9/85a5b96edbdcaf77e2ef1f1d28042e03.jpg', kategori:'perlengkapan' },
+      { id:3, nama: 'Baju anjing', harga: 45000, img:'https://i.pinimg.com/736x/28/e4/ef/28e4efd4ffc731693de252eb0d9bb7db.jpg', kategori:'perlengkapan' }  
+    ];
+
+    let cart = JSON.parse(localStorage.getItem('hp_cart')||'[]');
+    const money = (n)=> n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const el = id => document.getElementById(id);
+
+    function renderProduk(list=produk){
+      const grid = el('produk-grid'); grid.innerHTML='';
+      list.forEach(p=>{
+        const div = document.createElement('div'); div.className='card';
+        div.innerHTML = `
+          <img src="${p.img}">
+          <h3>${p.nama}</h3>
+          <div class="price">Rp ${money(p.harga)}</div>
+          <div class="actions">
+            <button class="btn-sm add-btn" onclick="addToCart(${p.id})">+ Keranjang</button>
+            <button class="btn-sm info-btn" onclick="showInfo(${p.id})">Info</button>
+          </div>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function filterProduk(){
+      const q = el('searchInput').value.toLowerCase();
+      renderProduk(produk.filter(p=>p.nama.toLowerCase().includes(q)));
+    }
+
+    function applyFilter(){
+      const f = el('filter').value;
+      let res = produk.slice();
+      if(f!=='all') res = res.filter(p=>p.kategori===f);
+      renderProduk(res);
+    }
+
+    function applySort(){
+      const s = el('sort').value;
+      let res = produk.slice();
+      if(s==='price-asc') res.sort((a,b)=>a.harga-b.harga);
+      if(s==='price-desc') res.sort((a,b)=>b.harga-a.harga);
+      renderProduk(res);
+    }
+
+    function saveCart(){ localStorage.setItem('hp_cart', JSON.stringify(cart)); updateCartUI(); }
+    function addToCart(id){ cart.push({...produk.find(p=>p.id===id)}); saveCart(); showToast('Ditambahkan'); }
+
+    function updateCartUI(){
+      const count = cart.length;
+      const cc = el('cartCount');
+      if(count>0){ cc.style.display='inline-block'; cc.innerText = count } else cc.style.display='none';
+      const list = el('cartList'); list.innerHTML='';
+      let total=0;
+      cart.forEach((c,i)=>{
+        total+=c.harga;
+        const node = document.createElement('div'); node.className='cart-item';
+        node.innerHTML = `
+          <img src="${c.img}">
+          <div style="flex:1"><strong>${c.nama}</strong><div>Rp ${money(c.harga)}</div></div>
+          <button onclick="removeFromCart(${i})">Hapus</button>`;
+        list.appendChild(node);
+      });
+      el('cartTotal').innerText = 'Total: Rp ' + money(total);
+    }
+
+    function removeFromCart(i){ cart.splice(i,1); saveCart(); }
+    function clearCart(){ cart=[]; saveCart(); }
+
+    function openCart(){ el('overlay').style.display='flex'; }
+    function closeCart(e){ if(e) e.stopPropagation(); el('overlay').style.display='none'; }
+
+    function checkout(){ if(cart.length===0) return alert('Kosong'); const n=prompt('Nama pembeli:'); if(!n) return; alert('Terima kasih '+n); cart=[]; saveCart(); closeCart(); }
+
+    function showToast(t){ const x=el('toast'); x.innerText=t; x.style.display='block'; setTimeout(()=>x.style.display='none',2000); }
+    function showInfo(id){ const p=produk.find(p=>p.id===id); alert(p.nama+' — Rp '+money(p.harga)); }
+
+    function scrollToSection(id){ document.getElementById(id).scrollIntoView({behavior:'smooth'}); }
+
+    function toggleDarkMode(){ document.body.classList.toggle('dark'); }
+
+    document.getElementById('year').innerText = new Date().getFullYear();
+    renderProduk(); updateCartUI();
+
+    window.addEventListener('load',()=>{ setTimeout(()=> el('loading').style.display='none',800); });
+  </script>
+
+</body>
+</html>
